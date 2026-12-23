@@ -49,6 +49,7 @@ function makePeer(){
   peer = new Peer('skvision-cast-' + code, {...PH, config: {iceServers: [{urls: 'stun:stun.l.google.com:19302'}]}});
   peer.on('open', () => { $('#code').textContent = code; st(stream ? 'Casting. Waiting for phone…' : 'Ready. Click Start casting'); });
   peer.on('error', e => { if (e.type === 'unavailable-id'){ peer.destroy(); makePeer(); } else st('Connection problem: ' + e.type); });
+  peer.on('disconnected', () => { if (!peer.destroyed) peer.reconnect(); });
   peer.on('connection', conn => {
     conn.on('data', d => {
       if (!d || !d.hello) return;
